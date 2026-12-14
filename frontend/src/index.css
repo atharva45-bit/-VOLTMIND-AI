@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #080D18;
+    color: #F4F7FA;
+  }
+
+  /* Tabular numerals for crisp analytical tables and KPI figures */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #080D18;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1E2D45;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2C4061;
+  }
+}
+
+/* Dark theme Leaflet overrides */
+.leaflet-container {
+  background: #0B1220 !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #141F30 !important;
+  color: #F4F7FA !important;
+  border: 1px solid #1E2D45;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #9AA9BB !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #141F30 !important;
+  color: #F4F7FA !important;
+  border-color: #1E2D45 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #1B2A41 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(8, 13, 24, 0.78) !important;
+  color: #9AA9BB !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #53D5E8 !important;
+}

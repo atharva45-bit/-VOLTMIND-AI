@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: voltmind-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voltmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voltmind_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-voltmind_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voltmind} -d ${POSTGRES_DB:-voltmind_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voltmind-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-voltmind}:${POSTGRES_PASSWORD:-voltmind_pass}@postgres:5432/${POSTGRES_DB:-voltmind_db}
+      SECRET_KEY: ${SECRET_KEY:-change-this-in-production-voltmind-secret-key}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && python -m app.database.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api
+    container_name: voltmind-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

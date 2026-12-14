@@ -1,4 +1,5 @@
 """Charging demand forecasting using Random Forest and XGBoost Regression."""
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -15,7 +16,11 @@ from app.models.intelligence import AIPrediction
 from app.models.operations import ChargingSession
 from app.models.station import ChargingStation
 
-ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "ml_artifacts"
+ARTIFACT_DIR = (
+    Path("/tmp/ml_artifacts")
+    if os.getenv("VERCEL") == "1"
+    else Path(__file__).resolve().parents[2] / "ml_artifacts"
+)
 ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
 

@@ -237,7 +237,6 @@ def seed_database(db: Session) -> None:
         created_reservations.append(res)
 
     # 7. Historical Charging Sessions (200 sessions over past 30 days + 2 active simulated sessions)
-    DATASET_DIR.mkdir(parents=True, exist_ok=True)
     csv_path = DATASET_DIR / "historical_charging_sessions.csv"
     csv_rows = []
     sessions = []
@@ -373,11 +372,15 @@ def seed_database(db: Session) -> None:
     db.add_all([active_sess_1, active_sess_2])
     db.flush()
 
-    # Write CSV dataset
-    with open(csv_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(csv_rows)
+    # Write CSV dataset (skip cleanly if running on a read-only serverless filesystem)
+    try:
+        DATASET_DIR.mkdir(parents=True, exist_ok=True)
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(csv_rows)
+    except OSError:
+        pass
 
     # 8. Demo Billing Ledger Records (marked explicitly as simulated demo records, NOT real payment gateway)
     for idx, sess in enumerate(sessions[:25], start=1):

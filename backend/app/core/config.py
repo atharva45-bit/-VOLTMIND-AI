@@ -1,6 +1,13 @@
+import os
 from functools import lru_cache
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    if os.getenv("VERCEL") == "1":
+        return "sqlite:////tmp/voltmind.db"
+    return "sqlite:///./voltmind.db"
 
 
 class Settings(BaseSettings):
@@ -9,12 +16,17 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
 
-    DATABASE_URL: str = "sqlite:///./voltmind.db"
+    DATABASE_URL: str = _default_database_url()
     SECRET_KEY: str = "dev-only-change-this-in-production-voltmind-jwt-secret-key-2026"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,"
+        "https://voltmind-ai-atharvas-projects-7d9fd7cc.vercel.app,"
+        "https://frontend-three-eta-91.vercel.app,"
+        "https://frontend-atharvas-projects-7d9fd7cc.vercel.app"
+    )
 
     OPENROUTESERVICE_API_KEY: str = ""
     ROUTING_PROVIDER: str = "fallback"
